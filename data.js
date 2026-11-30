@@ -12,7 +12,9 @@
 ------------------------------------------------------------------ */
 
 // The order project cards appear in on the home page.
-const HOME_ORDER = ["aerospace", "lapdesk", "tbwc", "rocketry", "cubics"];
+const HOME_ORDER = ["aerospace", "lapdesk", "tbwc", "rocketry", "liquid", "cubics"];
+// The first ones in that order are shown as larger cards.
+const HOME_LARGE = 2;
 
 const TEAM = [
   {
@@ -28,8 +30,8 @@ const TEAM = [
       "Section 19, Team 07: an autonomous, Arduino-controlled wheelchair styled as the \"Teddy's Honey\" pickup truck. It carried a teddy bear through a timed ramp course, launched a yogurt cup into a bin, and placed 3rd in our section.",
     // Card picture on the Team Projects page.
     image: "images/tbwc/team.jpg",
-    blurb: "Autonomous Arduino wheelchair built with a five-person team as project manager. Placed 3rd in our section.",
-    chips: ["3rd in section", "9.22 s run"],
+    blurb: "Autonomous Arduino wheelchair built with a five-person team. I was the project manager.",
+    chips: ["9.22 s speed run", "1200 g total mass"],
     // Shown first, beside the title on the project page.
     lead: { image: "images/tbwc/team.jpg", caption: "Section 19, Team 07 with the finished TBWC" },
     video: "images/tbwc/truck-360.mp4",
@@ -109,7 +111,7 @@ const TEAM = [
       {
         title: "Status",
         list: [
-          "The challenge is complete. The final design report is due Nov 29, 2026."
+          "The challenge is complete and the final design report is submitted."
         ]
       }
     ],
@@ -118,9 +120,11 @@ const TEAM = [
   {
     id: "aerospace",
     club: "Gryphon Aerospace",
+    // Club logo, shown beside the title on the project page.
+    logo: "images/logos/gryphon-aerospace-small.png",
     image: "images/cad/gimbal-assembly.png",
     blurb: "Pitch and yaw gimbal for the UAV's search and 10x zoom cameras, designed start to finish.",
-    chips: ["−12.7% modelled mass", "90° / 180°"],
+    chips: ["−12.7% modelled mass", "90° pitch, 180° yaw"],
     name: "Two-axis Camera Gimbal",
     short: "UAV camera and gimbal system",
     org: "Gryphon Aerospace Club, Flight Systems Team, University of Guelph",
@@ -182,22 +186,22 @@ const TEAM = [
     club: "Gryphon Rocketry",
     image: "images/cad/airframe-coupler.png",
     blurb: "Recovery hardware and airframe CAD for a high-power solid rocket at Launch Canada 2027.",
-    chips: ["3600 lb cords", "SOLIDWORKS"],
-    name: "Gryphon Rocketry",
-    short: "University of Guelph Rocketry Club",
-    org: "Solid and liquid rocket teams, University of Guelph",
-    role: "Member, Solid and Liquid Rocket Teams",
+    chips: ["3600 lb shock cords", "SOLIDWORKS"],
+    name: "Solid Rocket Team",
+    short: "Gryphon Rocketry solid rocket team",
+    org: "Gryphon Rocketry, University of Guelph",
+    role: "Member, Solid Rocket Team",
     when: "Fall 2026 to present",
     status: "In progress",
     summary:
-      "Member of both the solid and liquid rocket teams. On the solid rocket for Launch Canada 2027, I select recovery hardware and model the airframe.",
+      "Member of Gryphon Rocketry's solid rocket team. On the rocket for Launch Canada 2027, I select recovery hardware and model the airframe.",
     roleText:
-      "Member of the solid and liquid rocket teams. I completed three component selection tasks and then moved on to airframe and recovery CAD in SOLIDWORKS.",
+      "Member of the solid rocket team. I completed three component selection tasks and then moved on to airframe and recovery CAD in SOLIDWORKS.",
     steps: [
       {
         title: "Problem",
         text: [
-          "The club runs two rocket teams, one building a solid rocket and one building a liquid rocket, and I'm a member of both. The solid team is building a high-power rocket to compete at Launch Canada 2027.",
+          "Gryphon Rocketry's solid rocket team is building a high-power rocket to compete at Launch Canada 2027.",
           "My part is the recovery system, which brings the rocket down safely under drogue and main parachutes. Its hardware has to survive the shock of each parachute opening and fit inside the 4 inch airframe."
         ]
       },
@@ -228,17 +232,32 @@ const TEAM = [
     tools: ["SOLIDWORKS", "OpenRocket", "Load ratings", "Component selection"]
   },
   {
+    // Membership only for now. Add "steps" (and an "image") here once there is work to show.
+    id: "liquid",
+    club: "Gryphon Rocketry",
+    image: "images/logos/gryphon-rocketry.png",
+    name: "Liquid Rocket Team",
+    short: "Gryphon Rocketry liquid rocket team",
+    org: "Gryphon Rocketry, University of Guelph",
+    role: "Member, Liquid Rocket Team",
+    when: "Fall 2026 to present",
+    status: "Current member",
+    blurb: "Member of Gryphon Rocketry's liquid rocket team.",
+    summary: "I'm a member of Gryphon Rocketry's liquid rocket team, which is building a liquid rocket.",
+    roleText: "Member of the liquid rocket team."
+  },
+  {
     id: "cubics",
-    club: "CUBICS",
+    club: "Gryphon Rocketry CubeSat",
     image: "images/cubics/fit-model.png",
     gallery: [
       { image: "images/cubics/fit-model.png", caption: "The team's rough 3U fit model, not a final design" }
     ],
-    blurb: "Named as Mechanisms and CAD Engineer on the University of Guelph CubeSat application to the CSA.",
+    blurb: "Named as Mechanisms and CAD Engineer on Gryphon Rocketry's CubeSat application to the CSA.",
     chips: ["3U CubeSat", "Drag sail"],
     name: "CUBICS CubeSat",
-    short: "University of Guelph CubeSat team",
-    org: "Mechanical and Thermal sub-team, University of Guelph",
+    short: "Gryphon Rocketry CubeSat team",
+    org: "Gryphon Rocketry CubeSat team, Mechanical and Thermal sub-team, University of Guelph",
     role: "Mechanisms and CAD Engineer (proposed)",
     when: "Fall 2026",
     status: "Application submitted, awaiting CSA decision",
@@ -250,7 +269,7 @@ const TEAM = [
       {
         title: "Problem",
         text: [
-          "CUBICS is the University of Guelph's student CubeSat team. It applied to the Canadian Space Agency's Canadian CubeSat Project with a 3U satellite that would measure how model leaves lose heat in the still air of orbit, research that supports growing plants in space.",
+          "CUBICS is the CubeSat team within Gryphon Rocketry, the University of Guelph's rocketry club. It applied to the Canadian Space Agency's Canadian CubeSat Project with a 3U satellite that would measure how model leaves lose heat in the still air of orbit, research that supports growing plants in space.",
           "If selected, the satellite has to bring itself down within five years, generate its own power, and fit everything inside a 3U frame."
         ]
       },
@@ -278,7 +297,7 @@ const PERSONAL = [
   {
     id: "lapdesk",
     blurb: "Height-adjustable desk that folds flat, with every structural part printed at home.",
-    chips: ["240–320 mm", "48.5 mm folded"],
+    chips: ["240–320 mm high", "48.5 mm thick folded"],
     name: "3D-Printed Folding Lap Desk",
     status: "Designed, ready to print",
     when: "Fall 2026",
@@ -470,7 +489,7 @@ const CAD = [
     software: "SOLIDWORKS"
   },
   {
-    // One gallery tile for the five recovery stand-in models; each one is shown on the rocketry page.
+    // One gallery tile for the five recovery stand-in models; each one is shown on the Solid Rocket Team page.
     name: "Recovery Fit-Check Models",
     image: "images/cad/main-iris60-packed.png",
     white: true,

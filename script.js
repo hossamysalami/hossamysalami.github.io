@@ -8,26 +8,52 @@ const esc = (s) =>
 
 const modal = document.createElement("dialog");
 modal.className = "modal";
-modal.innerHTML = '<button class="modal-close" aria-label="Close">&times;</button><div class="modal-content"></div>';
+modal.innerHTML = '<button class="modal-close" aria-label="Close">&times;</button><div class="modal-content"></div><div class="modal-bar" hidden></div>';
 document.body.appendChild(modal);
 const modalContent = modal.querySelector(".modal-content");
+const modalBar = modal.querySelector(".modal-bar");
+let closeTimer = 0;
 
-function openModal(html, wide) {
+// action is the pop-up's main button. It always sits in the bar along the bottom,
+// so it is in the same place in every pop-up however long the text is.
+function openModal(html, wide, action) {
+  clearTimeout(closeTimer); // a pop-up that was still closing must not close this one
+  if (modal.open) modal.close();
   modalContent.innerHTML = html;
+  modalBar.innerHTML = action || "";
+  modalBar.hidden = !action;
   modal.classList.toggle("wide", Boolean(wide));
+  const title = modalContent.querySelector("h2");
+  if (title) modal.setAttribute("aria-label", title.textContent);
+  showLoading(modalContent);
   modal.showModal();
   modal.scrollTop = 0;
-  requestAnimationFrame(() => modal.classList.add("open"));
+  void modal.offsetWidth; // apply the starting state now, so the fade-in runs without waiting for a frame
+  modal.classList.add("open");
+}
+
+// Say that a picture is on its way until it arrives.
+function showLoading(root) {
+  root.querySelectorAll(".frame img").forEach((img) => {
+    if (img.complete && img.naturalWidth) return;
+    const frame = img.closest(".frame");
+    frame.classList.add("loading");
+    img.addEventListener("load", () => frame.classList.remove("loading"), { once: true });
+  });
 }
 
 function closeModal() {
   if (!modal.open) return;
   modal.querySelectorAll("video").forEach((v) => v.pause());
   modal.classList.remove("open");
-  const done = () => modal.open && modal.close();
-  modal.addEventListener("transitionend", done, { once: true });
-  setTimeout(done, 320);
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => modal.open && modal.close(), 260);
 }
+
+// True when the visitor came back (or reloaded). The browser then restores where they
+// were, so the page must not jump to its #section or reopen a pop-up over the top.
+const navEntry = performance.getEntriesByType("navigation")[0];
+const isReturning = Boolean(navEntry && /^(back_forward|reload)$/.test(navEntry.type));
 
 modal.querySelector(".modal-close").addEventListener("click", closeModal);
 modal.addEventListener("cancel", (e) => { e.preventDefault(); closeModal(); });
@@ -43,12 +69,31 @@ document.querySelectorAll(".has-sub").forEach((item) => {
   all.className = "phone-only";
   all.innerHTML = `<a href="${link.getAttribute("href")}">All projects</a>`;
   sub.prepend(all);
+  const phone = window.matchMedia("(max-width: 720px)");
+  const setOpen = (open) => {
+    item.classList.toggle("open", open);
+    if (phone.matches) link.setAttribute("aria-expanded", String(open));
+    else link.removeAttribute("aria-expanded");
+  };
+  setOpen(false);
+  phone.addEventListener("change", () => setOpen(false));
   link.addEventListener("click", (e) => {
-    if (!window.matchMedia("(max-width: 720px)").matches) return;
+    if (!phone.matches) return;
     e.preventDefault();
-    item.classList.toggle("open");
+    setOpen(!item.classList.contains("open"));
   });
-  document.addEventListener("click", (e) => { if (!item.contains(e.target)) item.classList.remove("open"); });
+  document.addEventListener("click", (e) => { if (!item.contains(e.target)) setOpen(false); });
+  item.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && item.classList.contains("open")) { setOpen(false); link.focus(); }
+  });
+});
+
+/* ---------- Mark the current page in the menu ---------- */
+
+const pageFile = location.pathname.split("/").pop() || "index.html";
+document.querySelectorAll(".nav-links a").forEach((a) => {
+  if (a.getAttribute("href") === pageFile) a.setAttribute("aria-current", "page");
+  else if (a.classList.contains("active")) a.setAttribute("aria-current", "true");
 });
 
 /* ---------- Projects: one list for team and personal ---------- */
@@ -65,7 +110,8 @@ const findProject = (id) => PROJECTS.find((p) => p.id === id);
 const PAGE_FILES = {
   aerospace: "camera-gimbal.html",
   lapdesk: "lap-desk.html",
-  rocketry: "rocketry.html",
+  rocketry: "rocketry.html", // the solid rocket team; the old address still works
+  liquid: "liquid-rocket.html",
   tbwc: "wheelchair-challenge.html",
   cubics: "cubesat.html"
 };
@@ -87,14 +133,14 @@ function projectOf(c) {
 
 const moreButton = (id, anchor) =>
   id && id !== pageProjectId && findProject(id)
-    ? `<div class="actions"><a class="btn small" href="${projectUrl(id, anchor)}">More details &rarr;</a></div>`
+    ? `<a class="btn" href="${projectUrl(id, anchor)}">More details &rarr;</a>`
     : "";
 
 /* ---------- Home page: live counts and scroll fade-in ---------- */
 
-// Team projects that are actually under way (a submitted application doesn't count yet).
+// Every team I'm on, one entry each in TEAM.
 const counts = {
-  team: TEAM.filter((p) => !/^Application/i.test(p.status)).length,
+  team: TEAM.length,
   drawings: DRAWINGS.length + PERSONAL.reduce((n, p) => n + (p.drawings ? p.drawings.length : 0), 0),
   cad: CAD.filter((c) => !c.projectOnly).length
 };
@@ -122,18 +168,21 @@ const drawingImg = (d, lazy) => hasExt(d.image)
   ? `<img src="${esc(d.image)}" alt="Orthographic drawing of ${esc(d.name)}"${lazy ? ' loading="lazy"' : ""}>`
   : `<img data-base="${esc(d.image)}" data-i="0" src="${esc(d.image + EXTS[0])}" alt="Orthographic drawing of ${esc(d.name)}">`;
 
-/* If a drawing file is missing, try the other file types, then show a placeholder. */
+/* If a picture fails to load, try a drawing's other file types, then say what to do about it. */
 document.addEventListener("error", (e) => {
   const img = e.target;
-  if (!(img instanceof HTMLImageElement) || !img.dataset.base) return;
-  const next = Number(img.dataset.i) + 1;
+  if (!(img instanceof HTMLImageElement)) return;
+  const frame = img.closest(".frame");
+  if (!frame) return;
+  const next = img.dataset.base ? Number(img.dataset.i) + 1 : EXTS.length;
   if (next < EXTS.length) {
     img.dataset.i = next;
     img.src = img.dataset.base + EXTS[next];
   } else {
     const note = document.createElement("span");
     note.className = "missing";
-    note.textContent = "Drawing image not added yet";
+    note.textContent = "This picture didn't load. Check your connection, then refresh the page.";
+    frame.classList.remove("loading");
     img.replaceWith(note);
   }
 }, true);
@@ -162,9 +211,8 @@ function openDrawing(d, projectId) {
         ${d.purpose ? `<h4>Purpose</h4><p>${esc(d.purpose)}</p>` : ""}
         ${p ? `<h4>Made for</h4><p>${esc(p.name)}. Drawn by me as part of the project's drawing set.</p>` : ""}
         <p class="hint"><a href="${esc(hasExt(d.image) ? d.image : d.image + EXTS[0])}" target="_blank" rel="noopener">Open the sheet full size &nearr;</a></p>
-        ${moreButton(projectId, "drawings")}
       </div>
-    </div>`, true);
+    </div>`, true, moreButton(projectId, "drawings"));
 }
 
 // Clicking a drawing tile inside a grid opens it; the grid says which project and list it shows.
@@ -203,32 +251,58 @@ function openCad(c) {
         <p>${esc(c.madeFor)}</p>
         <h4>Software</h4>
         <p>${esc(c.software)}</p>
-        ${moreButton(projectOf(c), "cad")}
       </div>
-    </div>`);
+    </div>`, false, moreButton(projectOf(c), "cad"));
 }
 
 const gallery = document.getElementById("cad-gallery");
 if (gallery) {
   const filters = document.getElementById("cad-filters");
   const cats = ["All", ...new Set(CAD.map((c) => c.category))];
-  let current = "All";
+  // The chosen filter is kept with this page in the browser's history, so coming back
+  // shows the same parts and the saved scroll position still lines up with them.
+  const saved = history.state && history.state.cadFilter;
+  let current = cats.includes(saved) ? saved : "All";
+
+  // Built once and updated in place, so the button you pressed keeps keyboard focus.
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "Filter parts");
+  filters.innerHTML = cats.map((c) =>
+    `<button class="chip" type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
 
   const draw = () => {
-    filters.innerHTML = cats.map((c) =>
-      `<button class="chip ${c === current ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
-    gallery.innerHTML = CAD.map((c, i) => ({ c, i }))
+    filters.querySelectorAll("[data-cat]").forEach((chip) => {
+      const on = chip.dataset.cat === current;
+      chip.classList.toggle("on", on);
+      chip.setAttribute("aria-pressed", String(on));
+    });
+    const tiles = CAD.map((c, i) => ({ c, i }))
       .filter(({ c }) => !c.projectOnly && (current === "All" || c.category === current))
       .map(({ c, i }) => cadTile(c, i, c.category)).join("");
+    gallery.innerHTML = tiles || `
+      <div class="empty">
+        <p><strong>No parts here yet.</strong> Pick another filter above, or see everything.</p>
+        <button class="btn small" type="button" data-cat="All">Show all parts</button>
+      </div>`;
   };
   draw();
 
+  const choose = (cat) => {
+    current = cat;
+    history.replaceState({ ...history.state, cadFilter: cat }, "");
+    draw();
+  };
+
   filters.addEventListener("click", (e) => {
     const chip = e.target.closest("[data-cat]");
-    if (chip) { current = chip.dataset.cat; draw(); }
+    if (chip) choose(chip.dataset.cat);
   });
 
   gallery.addEventListener("click", (e) => {
+    if (e.target.closest("[data-cat]")) {
+      choose("All");
+      return filters.querySelector(".on").focus();
+    }
     const tile = e.target.closest("[data-cad]");
     if (tile) openCad(CAD[tile.dataset.cad]);
   });
@@ -255,6 +329,8 @@ function writeUp(p, h = "h3") {
     const role = p.roleText ? `<p class="role-line"><strong>My role:</strong> ${esc(p.roleText)}</p>` : "";
     return role + p.steps.map((s, n) => stepBlock(s, n, h)).join("");
   }
+  // A team with no work to show yet: just the role.
+  if (!p.contributions) return `<p>${esc(p.roleText)}</p>`;
   return `
     <${h}>The competition</${h}>
     ${p.competition.map((t) => `<p>${esc(t)}</p>`).join("")}
@@ -276,7 +352,7 @@ function openProject(p) {
   const cadCount = CAD.filter((c) => projectOf(c) === p.id && !c.galleryOnly).length + (p.parts ? p.parts.length : 0);
   const sheetCount = drawingsFor(p).length;
   const onPage = [
-    "the full write-up",
+    p.steps || p.contributions ? "the full write-up" : null,
     p.video ? "the animation" : p.gallery ? "pictures" : null,
     cadCount ? `${cadCount} CAD parts` : null,
     sheetCount ? `${sheetCount} drawings` : null
@@ -287,6 +363,7 @@ function openProject(p) {
     ? `<h4>Problem</h4>${(p.steps[0].text || []).map((t) => `<p>${esc(t)}</p>`).join("")}
        ${p.roleText ? `<h4>My role</h4><p>${esc(p.roleText)}</p>` : ""}
        ${solution && solution.list ? `<h4>${esc(solution.title)}</h4><ul>${solution.list.slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}`
+    : !p.contributions ? `<h4>My role</h4><p>${esc(p.roleText)}</p>`
     : `<h4>My role: ${esc(p.role)}</h4><p>${esc(p.roleText)}</p>
        <h4>${esc(p.contributionsTitle || "Highlights")}</h4>
        <ul>${p.contributions.slice(0, 3).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
@@ -298,19 +375,17 @@ function openProject(p) {
       <p>${esc(p.summary)}</p>
       ${factsList(p)}
       ${highlights}
-      <div class="actions">
-        <a class="btn" href="${projectUrl(p.id)}">More details &rarr;</a>
-      </div>
-      <p class="hint">The project page has ${onPage.join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>
-    </div>`);
+      ${onPage.length ? `<p class="hint">The project page has ${onPage.join(", ").replace(/, ([^,]*)$/, " and $1")}.</p>` : ""}
+    </div>`, false, moreButton(p.id));
 }
 
 // A project card: clicking the card opens the pop-up, the Details button goes to the page.
+// The title is a real button, so the pop-up also works from the keyboard and screen readers.
 const projectCard = (p, extraClass, imageHtml, labelHtml) => `
-  <article class="card lift clickable${extraClass}" data-project="${esc(p.id)}" tabindex="0" aria-label="Quick look at ${esc(p.name)}">
+  <article class="card lift clickable${extraClass}" data-project="${esc(p.id)}">
     ${imageHtml}
     <span class="status">${esc(p.status)}</span>
-    <h3>${esc(p.name)}</h3>
+    <h3><button class="card-open" type="button" aria-haspopup="dialog">${esc(p.name)}</button></h3>
     ${labelHtml}
     <p>${esc(p.summary)}</p>
     <div class="card-actions">
@@ -325,7 +400,6 @@ function wireCards(grid) {
     if (card) openProject(findProject(card.dataset.project));
   };
   grid.addEventListener("click", open);
-  grid.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); } });
 }
 
 /* ---------- Home page: one card per project ---------- */
@@ -335,23 +409,24 @@ if (homeGrid) {
   const order = (typeof HOME_ORDER !== "undefined" ? HOME_ORDER : PROJECTS.map((p) => p.id))
     .map(findProject).filter(Boolean);
   const imageOf = (p) => p.image || (PERSONAL.find((x) => x.id === p.id) || {}).image;
-  homeGrid.innerHTML = order.map((p) => {
+  const large = typeof HOME_LARGE !== "undefined" ? HOME_LARGE : 0;
+  homeGrid.innerHTML = order.map((p, i) => {
     const img = imageOf(p);
     const kind = p.kind === "team" ? `Team project &middot; ${esc(p.club || p.org.split(",")[0])}` : "Personal project";
     const fit = img && /\.png$/i.test(img) ? " fit" : ""; // renders fit inside, photos fill the frame
     return `
-      <a class="feature small" href="${projectUrl(p.id)}">
+      <a class="feature ${i < large ? "large" : "small"}" href="${projectUrl(p.id)}">
         <span class="frame feature-media${img ? fit : " no-image"}">${img
           ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">`
-          : `<span class="placeholder">${esc(p.name)}</span>`}</span>
-        <span class="feature-body">
+          : `<span class="placeholder" aria-hidden="true">${esc(p.club || p.name)}</span>`}</span>
+        <div class="feature-body">
           <span class="label">${kind}</span>
-          <strong class="feature-title">${esc(p.name)}</strong>
+          <h3 class="feature-title">${esc(p.name)}</h3>
           <span class="feature-text">${esc(p.blurb || p.summary)}</span>
           ${p.chips ? `<span class="chips">${p.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</span>` : ""}
           <span class="card-status">${esc(p.status)}</span>
-          <span class="arrow">See the project &rarr;</span>
-        </span>
+          <span class="arrow">${p.kind === "team" && !p.steps ? "See the team" : "See the project"} &rarr;</span>
+        </div>
       </a>`;
   }).join("");
 }
@@ -361,13 +436,14 @@ if (homeGrid) {
 const teamGrid = document.getElementById("team-grid");
 if (teamGrid) {
   teamGrid.innerHTML = PROJECTS.filter((p) => p.kind === "team")
-    .map((p) => projectCard(p, p.image ? " has-image" : "",
-      p.image ? `<span class="frame card-image"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></span>` : "",
+    .map((p) => projectCard(p, " has-image",
+      p.image ? `<span class="frame card-image"><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy"></span>`
+        : `<span class="frame card-image no-image"><span class="placeholder" aria-hidden="true">${esc(p.club || p.name)}</span></span>`,
       `<p class="label">${esc(p.role)}</p>`)).join("");
   wireCards(teamGrid);
   // Old links like team.html#aerospace still open the pop-up.
   const fromHash = findProject(location.hash.slice(1));
-  if (fromHash) openProject(fromHash);
+  if (fromHash && !isReturning) openProject(fromHash);
 }
 
 /* ---------- Personal projects page ---------- */
@@ -390,7 +466,7 @@ if (personalGrid) {
     document.getElementById("personal-more-section").remove();
   }
   const fromHash = findProject(location.hash.slice(1));
-  if (fromHash) openProject(fromHash);
+  if (fromHash && !isReturning) openProject(fromHash);
 }
 
 /* ---------- Project page (project.html?id=...) ---------- */
@@ -423,7 +499,7 @@ if (projectRoot) {
 
     projectRoot.innerHTML = `
       <section class="page-head project-head">
-        <div class="wrap${p.lead ? " head-grid" : ""}">
+        <div class="wrap${p.lead ? " head-grid" : p.logo ? " logo-head" : ""}">
           <div>
           <p class="label crumbs"><a href="projects.html">Projects</a> / <a href="${listPage[0]}">${listPage[1]}</a> / ${esc(p.name)}</p>
           <h1>${esc(p.name)}</h1>
@@ -434,9 +510,10 @@ if (projectRoot) {
             <span>${subLine(p)}</span>
             ${p.when ? `<span>${esc(p.when)}</span>` : ""}
           </p>
-          <nav class="jump" aria-label="On this page">${jump.map(([a, t]) => `<a href="#${a}">${esc(t)}</a>`).join("")}</nav>
+          ${jump.length > 1 ? `<nav class="jump" aria-label="On this page">${jump.map(([a, t]) => `<a href="#${a}">${esc(t)}</a>`).join("")}</nav>` : ""}
           </div>
-          ${p.lead ? `<figure class="lead-photo"><img src="${esc(p.lead.image)}" alt="${esc(p.lead.caption)}"><figcaption class="label">${esc(p.lead.caption)}</figcaption></figure>` : ""}
+          ${p.lead ? `<figure class="lead-photo"><img src="${esc(p.lead.image)}" alt="${esc(p.lead.caption)}"><figcaption class="label">${esc(p.lead.caption)}</figcaption></figure>`
+            : p.logo ? `<img class="club-logo" src="${esc(p.logo)}" alt="${esc(p.club)} logo" width="480" height="418">` : ""}
         </div>
       </section>
 
@@ -455,7 +532,7 @@ if (projectRoot) {
       <section class="section" id="overview">
         <div class="wrap project-overview">
           <p class="label">Overview</p>
-          <h2>Problem, process and solution</h2>
+          <h2>${p.steps || p.contributions ? "Problem, process and solution" : "My role"}</h2>
           ${factsList(p)}
           <div class="prose">${writeUp(p, "h3")}</div>
           ${p.tools ? `<h3 class="tools-title">Tools and skills</h3><p class="tags">${p.tools.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}
@@ -519,9 +596,8 @@ if (projectRoot) {
               <p class="label">${esc(p.name)} &middot; ${esc(x.partNo)}</p>
               <h2>${esc(x.name)}</h2>
               <p>${esc(x.note || "3D view from the project's drawing set. The full dimensions are on its drawing below.")}</p>
-              ${drawings.length ? `<div class="actions"><a class="btn small ghost" href="#drawings" onclick="closeModal()">See the drawings</a></div>` : ""}
             </div>
-          </div>`);
+          </div>`, false, drawings.length ? `<a class="btn" href="#drawings" onclick="closeModal()">See the drawings</a>` : "");
       });
     }
 
@@ -529,7 +605,7 @@ if (projectRoot) {
     if (drawGrid) wireDrawingGrid(drawGrid, drawings, p.id);
 
     // Jump straight to #cad or #drawings when the link asks for it (the page is built after load).
-    if (location.hash) {
+    if (location.hash && !isReturning) {
       const target = document.getElementById(location.hash.slice(1));
       if (target) requestAnimationFrame(() => target.scrollIntoView());
     }
