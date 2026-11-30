@@ -11,7 +11,8 @@
       "projectOnly: true" keeps it off the CAD gallery, "galleryOnly: true" off the project page.
 ------------------------------------------------------------------ */
 
-// The order project cards appear in on the home page.
+// The order project cards appear in on the home page. A project's "home" block can give its
+// home card its own image, alt text, name or label without changing the project's other pages.
 const HOME_ORDER = ["aerospace", "lapdesk", "tbwc", "rocketry", "liquid", "cubics"];
 // The first ones in that order are shown as larger cards.
 const HOME_LARGE = 2;
@@ -30,6 +31,7 @@ const TEAM = [
       "Section 19, Team 07: an autonomous, Arduino-controlled wheelchair styled as the \"Teddy's Honey\" pickup truck. It carried a teddy bear through a timed ramp course, launched a yogurt cup into a bin, and placed 3rd in our section.",
     // Card picture on the Team Projects page.
     image: "images/tbwc/team.jpg",
+    home: { image: "images/tbwc/truck.jpg", alt: "The finished wheelchair, built as a yellow Teddy's Honey pickup truck" },
     blurb: "Autonomous Arduino wheelchair built with a five-person team. I was the project manager.",
     chips: ["9.22 s speed run", "1200 g total mass"],
     // Shown first, beside the title on the project page.
@@ -38,7 +40,12 @@ const TEAM = [
     poster: "images/tbwc/truck-360-poster.jpg",
     videoCaption: "360° view of the finished \"Teddy's Honey\" TBWC, S19-07",
     gallery: [
-      { image: "images/tbwc/truck.jpg", caption: "The finished TBWC: \"Teddy's Honey\" pickup truck" }
+      { image: "images/tbwc/truck.jpg", caption: "The finished TBWC: \"Teddy's Honey\" pickup truck" },
+      { image: "images/tbwc/view-angle.jpg", caption: "Angled view with the catapult raised" },
+      { image: "images/tbwc/view-side.jpg", caption: "Side view: honey jar and berry artwork" },
+      { image: "images/tbwc/view-top.jpg", caption: "Top view: electronics, seat and catapult" },
+      { image: "images/tbwc/view-front.jpg", caption: "Front view with the S19-07 plate" },
+      { image: "images/tbwc/open-bed.jpg", caption: "Open bed: Arduino, motor controller, catapult" }
     ],
     facts: [
       ["3rd", "in Section 19"],
@@ -64,7 +71,9 @@ const TEAM = [
           "The servo horn holes were too small for Meccano bolts. We tried a Meccano strip linkage, a twist tie and a string pull to connect it.",
           "We switched from the tilting tray to the catapult, reconsidered the tray, and kept the catapult once it fired reliably.",
           "After a slow start we moved from online meetings to in-person build sessions in the engineering building. The prototype was finished the night before the demo, with a fix made seconds before it ran.",
-          "The ultrasonic sensor gave inaccurate readings and failed twice, so we switched to an IR sensor that detects a black tape line and fires the servo after a timed delay.",
+          "The ultrasonic sensor gave inaccurate readings and part of the Arduino appeared to be damaged. We replaced the Arduino, but a second ultrasonic sensor failed too, so we switched to an IR sensor that detects a black tape line and fires the servo after a timed delay.",
+          "Kept the tested L298N motor controller instead of building a custom circuit for a 1.1 times score bonus, because one loose wire could have stopped the TBWC on Challenge Day.",
+          "When the TBWC reversed, its wheels briefly locked up and it drifted left. A pause before reversing, belt and wheel adjustments and code changes didn't fix it, so we lowered the motor speed to stay on the course. We never found the root cause.",
           "The whole drivetrain ran on a single rubber band with no spare, and the right band was only found the night before the challenge."
         ]
       },
@@ -75,16 +84,19 @@ const TEAM = [
           "A servo-released rubber-band catapult: rubber bands pre-tension the arm, a single band hooked to an SG90 micro servo holds it back, and when the servo turns, the arm fires a yogurt cup toward the bin.",
           "An IR sensor that spots a black tape line and triggers the launch after a timed delay.",
           "A seat cut from half a tissue box with side rests, which passed every safety check without a seatbelt.",
-          "The \"Teddy's Honey\" pickup truck shell: bright yellow body, light blue windows, honey jar and honeycomb graphics, and an S19-07 plate."
+          "The \"Teddy's Honey\" pickup truck shell: bright yellow body, light blue windows, honey and berry artwork, and an S19-07 plate. The panels are foam board, sized from a dimensioned paper template."
         ]
       },
       {
         title: "Results (Challenge Day, Nov 27, 2026)",
         list: [
           "3rd place in Section 19.",
-          "Accessibility Speed Run: 9.22 s on the first attempt, 26/30.",
-          "Recycling Delivery Mission: 26/30. The yogurt cup landed in the bin on the third attempt, minus a 4-point contact penalty, after scores of 18 and 14 and code tuning between attempts.",
-          "Mass: 1200 g, full marks (20/20). Passed the static tipping test and every teddy bear security and comfort test."
+          "Accessibility Speed Run: 9.22 s on the first attempt, 26/30, just 0.22 s outside the 28-point band.",
+          "Recycling Delivery Mission: 26/30. The yogurt cup landed in the bin on the third attempt, minus a 4-point contact penalty, after scores of 18 and 14. Between attempts we adjusted the code, and for the third we raised the motor speed setting from 150 to 200 and drove forward for longer.",
+          "Mass: 1200 g, full marks (20/20), against the team's calculated 1179 g. The 21 g gap came mainly from small parts left out of the calculation, such as fasteners, wires and rubber bands.",
+          "Safety: passed the 30° static tipping test and every teddy bear check. The team's calculated tipping angles were 61° to 67°, about double the test slope.",
+          "Aesthetics: 16/20. Rough foam board edges and accessibility features that weren't clearly shown likely cost marks.",
+          "Final production cost: $156.54, from the team's cost analysis."
         ]
       },
       {
@@ -105,7 +117,10 @@ const TEAM = [
           "Test sensors early and keep a fallback: the ultrasonic sensor failed twice before IR line detection worked.",
           "Keep spares of critical parts: one rubber band was a single point of failure for the whole drivetrain.",
           "Decision matrices help, but test results make the final call: we only settled on the catapult once it fired reliably.",
-          "Timing-based triggers depend on speed: the TBWC ran slower on Challenge Day, so the release delay had to be tuned live between attempts."
+          "Timing-based triggers depend on speed: the TBWC ran slower on Challenge Day, so the release had to be tuned live between attempts. Next time, we'd use a trigger based on the TBWC's actual position.",
+          "Leave a margin: 1200 g was right at the limit. Next time, we'd aim for about 1100 g and weigh it after every major change.",
+          "Test at full speed on the real course early, and check one possible cause at a time. That would have left time to track down the wheel lock-up.",
+          "Double-check the wiring before powering it. Replacing the damaged Arduino added $50 to the development cost."
         ]
       },
       {
@@ -115,6 +130,75 @@ const TEAM = [
         ]
       }
     ],
+    // Shown in its own section on the project page. No teammate names in here.
+    planning: {
+      intro: "From the team's final design report. As project manager, I built the WBS, risk register and both decision matrices. The design decisions were made as a team.",
+      image: { src: "images/tbwc/wbs.png", width: 1486, height: 986, title: "Work breakdown structure",
+        alt: "Work breakdown structure for the TBWC project, with five branches: design and planning, build and test, engineering analysis, reports, and project management." },
+      tables: [
+        {
+          title: "Chassis decision matrix",
+          note: "Each option is rated from 0 to 10. The total is each rating times its weight, added up.",
+          head: ["Criterion", "Weight", "Rear-wheel drive (selected)", "Front-wheel drive", "Narrow front track"],
+          rows: [
+            ["Stability (tipping resistance)", "25%", "8", "8", "5"],
+            ["Ramp climbing traction", "20%", "8", "6", "8"],
+            ["Straight-line tracking", "15%", "7", "7", "6"],
+            ["Mass", "15%", "7", "7", "8"],
+            ["Ease of construction", "15%", "8", "6", "6"],
+            ["Space for components", "10%", "8", "7", "6"]
+          ],
+          total: ["Weighted total", "100%", "7.70", "6.90", "6.45"],
+          numeric: true
+        },
+        {
+          title: "Delivery mechanism decision matrix",
+          note: "Scored the same way. The tilting tray rated higher for reliability, so we reconsidered it, then kept the catapult once testing showed it fired reliably.",
+          head: ["Criterion", "Weight", "Tilting tray", "Trapdoor", "Sliding pusher", "Catapult (selected)"],
+          rows: [
+            ["Functionality", "25%", "7", "5", "5", "8"],
+            ["Reliability", "20%", "8", "6", "6", "6"],
+            ["Ease of construction", "20%", "6", "5", "4", "9"],
+            ["Mass", "15%", "5", "6", "6", "9"],
+            ["Integration with electronics", "10%", "8", "7", "6", "8"],
+            ["Ease of modification", "10%", "7", "5", "6", "8"]
+          ],
+          total: ["Weighted total", "100%", "6.80", "5.55", "5.35", "7.95"],
+          numeric: true
+        },
+        {
+          title: "Risk register",
+          head: ["Risk", "Likelihood", "Impact", "What we did", "Outcome"],
+          rows: [
+            ["Trigger sensor gives inaccurate readings, so the catapult fires at the wrong point", "High", "High", "Tested a replacement ultrasonic sensor, then switched to IR line detection with a timed delay", "IR detection worked on Challenge Day, but the delay needed tuning between attempts"],
+            ["Arduino damage causes inputs or outputs to fail", "Medium", "High", "Replaced the damaged Arduino before the challenge", "The replacement worked for all attempts"],
+            ["The single drive belt slips, is the wrong size, or snaps", "High", "High", "Tested several rubber band sizes and found a suitable one before the challenge", "It held for all attempts, but with no spare it was still a single point of failure"],
+            ["Catapult is inconsistent and misses the bin", "High", "High", "Tested repeatedly with the yogurt cup, used all three attempts, and adjusted the code between them", "18 and 14 points, then 26 with the cup in the bin"],
+            ["TBWC runs slower than expected, changing the release point", "Medium", "Medium", "Used fresh batteries for every attempt and adjusted the speed in the code", "The speed change improved the third attempt"],
+            ["Prohibited materials are used, such as structural glue or Styrofoam", "Medium", "High", "Checked the rules, emailed the TA, and rebuilt the catapult's item holder from cardboard", "No structural adhesives; foam board was used only for decorative panels"],
+            ["TBWC tips or the teddy bear falls out", "Low", "High", "Used a wide base and a seat with side rests, and ran the tipping test early", "Passed the tipping test and all safety tests"],
+            ["Mass goes over 1200 g", "Medium", "Medium", "Used light materials for the shell, seat and item holder", "1200 g, full marks"]
+          ]
+        },
+        {
+          title: "Timeline (2026)",
+          head: ["Date", "Phase", "What happened"],
+          rows: [
+            ["Oct 6", "Define", "First team meeting: reviewed the requirements and agreed on a team contract"],
+            ["Oct 15", "Define", "Split up the early chassis and delivery work, and chose a yogurt cup as the leading recyclable item"],
+            ["Oct 20", "Prototype", "Built the four-wheel chassis, stopped the wheels sliding off, and made the front and rear widths equal"],
+            ["Oct 21", "Ideate", "Compared a tilting tray, trapdoor and sliding pusher, and selected the tray"],
+            ["Oct 27", "Ideate", "Switched to a servo-triggered rubber-band catapult because it was lighter and simpler to build"],
+            ["Oct 30", "Test", "Prototype demo: drove forward and in reverse under Arduino control, with the catapult fired by hand"],
+            ["Nov 3", "Test", "Reconsidered the tilting tray, then kept the catapult once a working version was built"],
+            ["Nov 12 to 13", "Prototype", "Chose the honey truck theme, made a paper template of the body, and cut the foam board panels"],
+            ["Nov 20", "Test", "Passed the tipping test, but the ultrasonic sensor was inaccurate and part of the Arduino appeared damaged"],
+            ["Before the challenge", "Prototype", "Replaced the Arduino, switched to IR line detection, rebuilt the item holder, and found the right drive belt"],
+            ["Nov 27", "Test", "Challenge Day"]
+          ]
+        }
+      ]
+    },
     tools: ["Project management (WBS, RACI, Gantt, risk register)", "Decision matrices", "Prototyping and testing", "Arduino and sensors", "Mechanical assembly", "Technical writing"]
   },
   {
@@ -123,6 +207,7 @@ const TEAM = [
     // Club logo, shown beside the title on the project page.
     logo: "images/logos/gryphon-aerospace-small.png",
     image: "images/cad/gimbal-assembly.png",
+    home: { image: "images/home/gimbal-wide.jpg", alt: "SOLIDWORKS model of the gimbal, with its top plate, L-bracket and camera cradle" },
     blurb: "Pitch and yaw gimbal for the UAV's search and 10x zoom cameras, designed start to finish.",
     chips: ["−12.7% modelled mass", "90° pitch, 180° yaw"],
     name: "Two-axis Camera Gimbal",
@@ -185,6 +270,8 @@ const TEAM = [
     id: "rocketry",
     club: "Gryphon Rocketry",
     image: "images/cad/airframe-coupler.png",
+    home: { image: "images/home/coupler-wide.jpg", alt: "SOLIDWORKS model of the airframe coupler tube",
+      name: "Recovery and Airframe", label: "Solid Rocket Team · Gryphon Rocketry" },
     blurb: "Recovery hardware and airframe CAD for a high-power solid rocket at Launch Canada 2027.",
     chips: ["3600 lb shock cords", "SOLIDWORKS"],
     name: "Solid Rocket Team",
@@ -232,28 +319,30 @@ const TEAM = [
     tools: ["SOLIDWORKS", "OpenRocket", "Load ratings", "Component selection"]
   },
   {
-    // Membership only for now. Add "steps" (and an "image") here once there is work to show.
+    // The team is researching; the prototype is a goal, not built yet. Add "steps" once there is work to show.
     id: "liquid",
     club: "Gryphon Rocketry",
-    image: "images/logos/gryphon-rocketry.png",
+    image: "images/logos/gryphon-rocketry-small.webp",
+    home: { alt: "Rocketry club logo: a gryphon riding a rocket" },
     name: "Liquid Rocket Team",
     short: "Gryphon Rocketry liquid rocket team",
     org: "Gryphon Rocketry, University of Guelph",
     role: "Member, Liquid Rocket Team",
     when: "Fall 2026 to present",
-    status: "Current member",
-    blurb: "Member of Gryphon Rocketry's liquid rocket team.",
-    summary: "I'm a member of Gryphon Rocketry's liquid rocket team, which is building a liquid rocket.",
+    status: "Research stage",
+    blurb: "We're researching a liquid rocket engine and hope to prototype one in winter 2027.",
+    summary: "I'm a member of Gryphon Rocketry's liquid rocket team. We're researching a liquid rocket engine and hope to prototype one in winter 2027.",
     roleText: "Member of the liquid rocket team."
   },
   {
     id: "cubics",
     club: "Gryphon Rocketry CubeSat",
     image: "images/cubics/fit-model.png",
+    home: { alt: "The team's rough 3U fit model, not a final design" },
     gallery: [
       { image: "images/cubics/fit-model.png", caption: "The team's rough 3U fit model, not a final design" }
     ],
-    blurb: "Named as Mechanisms and CAD Engineer on Gryphon Rocketry's CubeSat application to the CSA.",
+    blurb: "Named as Mechanisms and CAD Engineer on Gryphon Rocketry's CubeSat application to the Canadian Space Agency (CSA).",
     chips: ["3U CubeSat", "Drag sail"],
     name: "CUBICS CubeSat",
     short: "Gryphon Rocketry CubeSat team",
@@ -296,7 +385,8 @@ const TEAM = [
 const PERSONAL = [
   {
     id: "lapdesk",
-    blurb: "Height-adjustable desk that folds flat, with every structural part printed at home.",
+    home: { alt: "Lap desk model standing on its legs, set to 280 mm high" },
+    blurb: "Height-adjustable desk that folds flat, designed so every structural part can be printed at home.",
     chips: ["240–320 mm high", "48.5 mm thick folded"],
     name: "3D-Printed Folding Lap Desk",
     status: "Designed, ready to print",

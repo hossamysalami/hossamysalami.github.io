@@ -1,3 +1,13 @@
+/* Inter, hosted with the site so it looks the same on every device.
+   SIL Open Font License 1.1: keep fonts/LICENSE with the font file. */
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --bg: #ffffff;
   --surface: #f6f6f4;
@@ -33,6 +43,11 @@ a { color: inherit; }
   margin: 0 auto;
   padding: 0 24px;
 }
+
+/* Shown only when a keyboard user tabs to it */
+.skip-link { position: fixed; top: 10px; left: 16px; z-index: 30; padding: 12px 18px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 550; text-decoration: none; transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+main:focus { outline: none; }
 
 /* ---------- Nav ---------- */
 
@@ -102,6 +117,11 @@ a { color: inherit; }
   opacity: 1;
   visibility: visible;
   transform: translateY(8px);
+}
+
+/* Escape hides the open menu until the pointer and keyboard focus have both left it */
+@media (min-width: 721px) {
+  .has-sub.dismissed .submenu { opacity: 0; visibility: hidden; }
 }
 
 .submenu a {
@@ -218,6 +238,7 @@ a.card:hover,
 }
 
 .card p { color: var(--muted); font-size: 16px; }
+.card .label { font-size: 12px; }
 .card .btn { align-self: flex-start; margin-top: auto; }
 .card .spacer { flex: 1; }
 .card .arrow { margin-top: auto; font-size: 15px; font-weight: 550; color: var(--accent); }
@@ -576,7 +597,7 @@ html { scroll-padding-top: 80px; }
 .actions.centered.hero-actions { margin-top: 16px; }
 
 .featured { position: relative; margin-top: 40px; }
-.featured-label { text-align: center; margin-bottom: 18px; font-size: 24px; }
+.featured-label { text-align: center; margin-bottom: 22px; }
 
 .featured-grid {
   display: grid;
@@ -859,6 +880,10 @@ a.tile { display: block; text-decoration: none; }
   .stats-grid div:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .contact-band { padding: 64px 0; }
 }
+/* Tablets: keep the portrait beside the text */
+@media (min-width: 601px) and (max-width: 860px) {
+  .about-grid { grid-template-columns: 220px 1fr; gap: 32px; }
+}
 
 /* ---------- Footer ---------- */
 
@@ -869,7 +894,7 @@ a.tile { display: block; text-decoration: none; }
   font-size: 15px;
 }
 
-.footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .footer a { margin-left: 20px; }
 .footer a:first-child { margin-left: 0; }
 
@@ -885,6 +910,25 @@ a.tile { display: block; text-decoration: none; }
   .modal-cad .frame { aspect-ratio: 4 / 3; min-height: 0; }
   .modal-body, .modal-cad .modal-body { padding: 24px; }
 }
+
+/* ---------- Project planning (charts and tables) ---------- */
+
+.planning { max-width: 1000px; }
+.section > .planning > h2:first-child { margin-bottom: 12px; }
+.planning > p { max-width: var(--measure); }
+.planning > h3 { margin: 40px 0 10px; }
+.planning .table-note { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+.plan-image { display: block; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; text-decoration: none; }
+.plan-image img { display: block; width: 100%; height: auto; }
+.plan-image span { display: block; margin-top: 10px; color: var(--accent); font-size: 15px; font-weight: 550; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.data-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.data-table th, .data-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.data-table thead th { background: var(--surface); font-weight: 600; }
+.data-table tbody th { font-weight: 550; }
+.data-table.numeric th:not(:first-child), .data-table.numeric td { text-align: center; font-variant-numeric: tabular-nums; }
+.data-table tbody tr:last-child > * { border-bottom: 0; }
+.data-table tfoot > tr > * { border-top: 1px solid var(--line); border-bottom: 0; background: var(--surface); font-weight: 650; }
 
 /* ---------- Usability rules ---------- */
 
@@ -938,9 +982,9 @@ dialog.modal:has(> .modal-content > .modal-body) { width: min(700px, calc(100vw 
 
 /* Finger-sized targets on touch screens */
 @media (max-width: 720px), (pointer: coarse) {
-  .nav-links > li > a, .submenu a, .footer a, .jump a, .chip, .btn, .btn.small { display: inline-flex; align-items: center; min-height: 44px; }
+  .brand, .nav-links > li > a, .submenu a, .footer a, .jump a, .chip, .btn, .btn.small { display: inline-flex; align-items: center; min-height: 44px; }
   .submenu a { display: flex; }
-  .nav-links > li > a { min-width: 44px; justify-content: center; }
+  .nav-links > li > a, .footer a { min-width: 44px; justify-content: center; }
   .crumbs a { padding: 6px 0; }
 }
 @media (max-width: 720px) { .modal-bar { padding: 12px 24px; } }

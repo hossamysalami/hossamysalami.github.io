@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering Portfolio | Hossam Ismail</title>
 <meta name="description" content="Engineering portfolio of Hossam Ismail, Mechanical Engineering Co-op student at the University of Guelph.">
-<link rel="stylesheet" href="styles.css?v=35">
+<link rel="stylesheet" href="styles.css?v=42">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hossamysalami.github.io/">
@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="index.html">Hossam Ismail</a>
@@ -34,15 +35,16 @@
     </ul>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <section class="hero home-hero">
   <div class="wrap hero-center">
     <p class="label"><span class="dot"></span>Mechanical Engineering Co-op &middot; University of Guelph</p>
     <h1>Hossam Ismail</h1>
-    <p class="lede">I design mechanical systems for <em>aerospace</em>, <em>UAV</em> and <em>rocketry</em> projects, from first sketch to dimensioned drawings and printed parts.</p>
+    <p class="lede">I design mechanical systems for <em>aerospace</em>, <em>UAV</em> and <em>rocketry</em> projects, from first sketch to dimensioned drawings and <span style="white-space:nowrap">3D-printable</span> parts.</p>
     <p class="hero-goal">Looking for internships in aerospace and mechanical design.</p>
     <div class="actions centered hero-actions">
       <a class="btn" href="mailto:ismailhossam08@gmail.com">Email me</a>
+      <a class="btn ghost" href="https://www.linkedin.com/in/hossamismail123" target="_blank" rel="noopener">LinkedIn &rarr;</a>
     </div>
   </div>
 
@@ -59,9 +61,9 @@
 
 <section class="stats">
   <div class="wrap stats-grid">
-    <div><strong data-count="team">5</strong><span>teams</span></div>
+    <div><strong data-count="projects">6</strong><span>projects and teams</span></div>
     <div><strong data-count="drawings">21</strong><span>drawing sheets</span></div>
-    <div><strong data-count="cad">25</strong><span>CAD parts in the gallery</span></div>
+    <div><strong data-count="cad">25</strong><span>CAD models in the gallery</span></div>
     <div><strong>2031</strong><span>graduating year</span></div>
   </div>
 </section>
@@ -82,18 +84,24 @@
 <section class="section tinted">
   <div class="wrap">
     <h2>What I am working on</h2>
-    <div class="grid two">
+    <div class="grid three">
       <a class="card now" href="rocketry.html">
         <p class="label">Solid Rocket Team</p>
-        <h3>Recovery and airframe</h3>
-        <p>Recovery hardware and airframe CAD for a solid rocket competing at Launch Canada 2027.</p>
-        <span class="arrow">Details &rarr;</span>
+        <h3>Recovery fit check</h3>
+        <p>Checking in CAD that the full recovery system fits inside the rocket's 4 inch airframe.</p>
+        <span class="arrow">See the project &rarr;</span>
+      </a>
+      <a class="card now" href="camera-gimbal.html">
+        <p class="label">Gryphon Aerospace</p>
+        <h3>Gimbal vibration mount</h3>
+        <p>Researching a passive vibration isolation mount so motor vibration does not blur the images.</p>
+        <span class="arrow">See the project &rarr;</span>
       </a>
       <a class="card now" href="lap-desk.html">
         <p class="label">Personal project</p>
         <h3>Lap desk, up next: test prints</h3>
         <p>The design and drawings are done. Next is a seam slice and spline offcut to check the 0.3 mm fit before printing the full desk.</p>
-        <span class="arrow">Details &rarr;</span>
+        <span class="arrow">See the project &rarr;</span>
       </a>
     </div>
   </div>
@@ -105,7 +113,7 @@
     <div class="skills">
       <div><p class="label">CAD and fabrication</p><p class="tags"><span>SOLIDWORKS</span><span>Engineering drawings</span><span>AutoCAD</span><span>OpenRocket</span><span>3D printing</span><span>Technical sketching</span></p></div>
       <div><p class="label">Programming and electronics</p><p class="tags"><span>Python</span><span>Arduino</span></p></div>
-      <div><p class="label">Project planning</p><p class="tags"><span>WBS</span><span>Gantt charts</span><span>RACI charts</span><span>Decision matrices</span><span>Excel</span></p></div>
+      <div><p class="label">Project planning</p><p class="tags"><span>Work breakdown structure (WBS)</span><span>Gantt charts</span><span>RACI role charts</span><span>Decision matrices</span><span>Excel</span></p></div>
       <div><p class="label">Professional</p><p class="tags"><span>Team leadership</span><span>Meeting facilitation</span><span>Technical report writing</span></p></div>
     </div>
   </div>
@@ -127,8 +135,8 @@
     <span><a href="mailto:ismailhossam08@gmail.com">Email</a><a href="https://www.linkedin.com/in/hossamismail123" target="_blank" rel="noopener">LinkedIn</a></span>
   </div>
 </footer>
-<script src="data.js?v=35"></script>
-<script src="script.js?v=35"></script>
+<script src="data.js?v=42"></script>
+<script src="script.js?v=42"></script>
 
 </body>
 </html>

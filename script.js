@@ -86,6 +86,20 @@ document.querySelectorAll(".has-sub").forEach((item) => {
   item.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && item.classList.contains("open")) { setOpen(false); link.focus(); }
   });
+
+  // On larger screens the menu opens on hover or focus. Escape hides it until both have left.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || phone.matches || modal.open) return;
+    if (!item.matches(":hover") && !item.contains(document.activeElement)) return;
+    if (sub.contains(document.activeElement)) link.focus(); // before hiding, so focus isn't lost
+    item.classList.add("dismissed");
+  });
+  item.addEventListener("mouseleave", () => {
+    if (!item.contains(document.activeElement)) item.classList.remove("dismissed");
+  });
+  item.addEventListener("focusout", (e) => {
+    if (!item.contains(e.relatedTarget) && !item.matches(":hover")) item.classList.remove("dismissed");
+  });
 });
 
 /* ---------- Mark the current page in the menu ---------- */
@@ -95,6 +109,20 @@ document.querySelectorAll(".nav-links a").forEach((a) => {
   if (a.getAttribute("href") === pageFile) a.setAttribute("aria-current", "page");
   else if (a.classList.contains("active")) a.setAttribute("aria-current", "true");
 });
+
+// On the home page, Contact is marked while the contact section is on screen.
+const contactBand = document.getElementById("contact");
+const contactLink = document.querySelector('.nav-links a[href="index.html#contact"]');
+const homeLink = document.querySelector('.nav-links a[href="index.html"]');
+if (contactBand && contactLink && homeLink && "IntersectionObserver" in window) {
+  new IntersectionObserver(([en]) => {
+    const on = en.intersectionRatio >= 0.5;
+    contactLink.classList.toggle("active", on);
+    homeLink.classList.toggle("active", !on);
+    if (on) contactLink.setAttribute("aria-current", "location");
+    else contactLink.removeAttribute("aria-current");
+  }, { threshold: [0, 0.5] }).observe(contactBand);
+}
 
 /* ---------- Projects: one list for team and personal ---------- */
 
@@ -138,9 +166,8 @@ const moreButton = (id, anchor) =>
 
 /* ---------- Home page: live counts and scroll fade-in ---------- */
 
-// Every team I'm on, one entry each in TEAM.
 const counts = {
-  team: TEAM.length,
+  projects: PROJECTS.length, // one for each card on the home page
   drawings: DRAWINGS.length + PERSONAL.reduce((n, p) => n + (p.drawings ? p.drawings.length : 0), 0),
   cad: CAD.filter((c) => !c.projectOnly).length
 };
@@ -345,6 +372,29 @@ const galleryFigures = (p) => p.gallery
       <figure><span class="frame"${g.bg ? ` style="background:${esc(g.bg)}"` : ""}><img src="${esc(g.image)}" alt="${esc(g.caption)}"></span><figcaption class="label">${esc(g.caption)}</figcaption></figure>`).join("")}</div>`
   : "";
 
+// Planning charts and tables. Wide tables scroll inside their own box, so the page doesn't.
+const dataTable = (t, n) => `
+  <h3 id="table-${n}">${esc(t.title)}</h3>
+  ${t.note ? `<p class="table-note">${esc(t.note)}</p>` : ""}
+  <div class="table-wrap" role="region" aria-labelledby="table-${n}" tabindex="0">
+    <table class="data-table${t.numeric ? " numeric" : ""}" aria-labelledby="table-${n}">
+      <thead><tr>${t.head.map((c) => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
+      <tbody>${t.rows.map(([first, ...rest]) => `<tr><th scope="row">${esc(first)}</th>${rest.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      ${t.total ? `<tfoot><tr><th scope="row">${esc(t.total[0])}</th>${t.total.slice(1).map((c) => `<td>${esc(c)}</td>`).join("")}</tr></tfoot>` : ""}
+    </table>
+  </div>`;
+
+const planningSection = ({ intro, image: w, tables }) => `
+  <section class="section" id="planning">
+    <div class="wrap planning">
+      <h2>Project planning</h2>
+      <p>${esc(intro)}</p>
+      <h3>${esc(w.title)}</h3>
+      <a class="plan-image" href="${esc(w.src)}" target="_blank" rel="noopener"><img src="${esc(w.src)}" alt="${esc(w.alt)}" width="${w.width}" height="${w.height}" loading="lazy"><span>Open full size &nearr;</span></a>
+      ${tables.map(dataTable).join("")}
+    </div>
+  </section>`;
+
 const subLine = (p) => p.kind === "team" ? esc(p.org) : "Personal project";
 
 // Pop-up version of a project: a short summary, with the full write-up on its page.
@@ -408,20 +458,21 @@ const homeGrid = document.getElementById("home-projects");
 if (homeGrid) {
   const order = (typeof HOME_ORDER !== "undefined" ? HOME_ORDER : PROJECTS.map((p) => p.id))
     .map(findProject).filter(Boolean);
-  const imageOf = (p) => p.image || (PERSONAL.find((x) => x.id === p.id) || {}).image;
   const large = typeof HOME_LARGE !== "undefined" ? HOME_LARGE : 0;
   homeGrid.innerHTML = order.map((p, i) => {
-    const img = imageOf(p);
-    const kind = p.kind === "team" ? `Team project &middot; ${esc(p.club || p.org.split(",")[0])}` : "Personal project";
-    const fit = img && /\.png$/i.test(img) ? " fit" : ""; // renders fit inside, photos fill the frame
+    const home = p.home || {};
+    const img = home.image || p.image;
+    const name = home.name || p.name;
+    const kind = home.label ? esc(home.label) : p.kind === "team" ? `Team project &middot; ${esc(p.club || p.org.split(",")[0])}` : "Personal project";
+    const fit = img && /\.(png|webp)$/i.test(img) ? " fit" : ""; // renders and logos fit inside, photos fill the frame
     return `
       <a class="feature ${i < large ? "large" : "small"}" href="${projectUrl(p.id)}">
         <span class="frame feature-media${img ? fit : " no-image"}">${img
-          ? `<img src="${esc(img)}" alt="${esc(p.name)}" loading="lazy">`
+          ? `<img src="${esc(img)}" alt="${esc(home.alt || name)}"${i < large ? "" : ' loading="lazy"'}>`
           : `<span class="placeholder" aria-hidden="true">${esc(p.club || p.name)}</span>`}</span>
         <div class="feature-body">
           <span class="label">${kind}</span>
-          <h3 class="feature-title">${esc(p.name)}</h3>
+          <h3 class="feature-title">${esc(name)}</h3>
           <span class="feature-text">${esc(p.blurb || p.summary)}</span>
           ${p.chips ? `<span class="chips">${p.chips.map((c) => `<span>${esc(c)}</span>`).join("")}</span>` : ""}
           <span class="card-status">${esc(p.status)}</span>
@@ -493,6 +544,7 @@ if (projectRoot) {
     const jump = [
       p.video || p.gallery ? ["media", p.video ? "Animation" : "Pictures"] : null,
       ["overview", "Overview"],
+      p.planning ? ["planning", "Planning"] : null,
       cad.length || extraParts.length ? ["cad", `CAD models (${cad.length + extraParts.length})`] : null,
       drawings.length ? ["drawings", `Drawings (${drawings.length})`] : null
     ].filter(Boolean);
@@ -538,6 +590,8 @@ if (projectRoot) {
           ${p.tools ? `<h3 class="tools-title">Tools and skills</h3><p class="tags">${p.tools.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}
         </div>
       </section>
+
+      ${p.planning ? planningSection(p.planning) : ""}
 
       ${cad.length || extraParts.length ? `
       <section class="section tinted" id="cad">
