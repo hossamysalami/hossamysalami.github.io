@@ -141,7 +141,8 @@ const PAGE_FILES = {
   rocketry: "rocketry.html", // the solid rocket team; the old address still works
   liquid: "liquid-rocket.html",
   tbwc: "wheelchair-challenge.html",
-  cubics: "cubesat.html"
+  cubics: "cubesat.html",
+  hairpick: "hair-pick.html"
 };
 const projectUrl = (id, anchor) =>
   (PAGE_FILES[id] || `project.html?id=${encodeURIComponent(id)}`) + (anchor ? "#" + anchor : "");

@@ -459,6 +459,50 @@ const PERSONAL = [
     tools: ["SOLIDWORKS", "Engineering drawings", "Design for 3D printing", "Mechanism design", "PETG"]
   },
   {
+    id: "hairpick",
+    home: { alt: "The printed purple hair pick lying flat on a red table" },
+    blurb: "A hair pick I designed for fun, redesigned after my first version and printed.",
+    chips: ["12 teeth", "Printed"],
+    name: "3D-Printed Hair Pick",
+    status: "Printed",
+    when: "Fall 2026",
+    image: "images/hairpick/printed.jpg",
+    summary:
+      "A hair pick I designed in SOLIDWORKS and 3D printed, just for fun. My first version didn't work well, so I redesigned it.",
+    facts: [
+      ["12", "long, thin round teeth"],
+      ["2", "design versions"],
+      ["1", "printed part"]
+    ],
+    steps: [
+      {
+        title: "Problem",
+        text: [
+          "I wanted to make my own hair pick, as a quick personal project to design something and print it."
+        ]
+      },
+      {
+        title: "Process",
+        list: [
+          "Modelled a first version in SOLIDWORKS. It didn't work well, so I redesigned it.",
+          "The final design has a row of 12 long, thin round teeth and a curved handle with a cutout for grip.",
+          "Added raised text on the face: \"Camera Systems Lead, Gryphon Aerospace, 2026-27\"."
+        ]
+      },
+      {
+        title: "Result",
+        list: [
+          "Printed the final design as one part."
+        ]
+      }
+    ],
+    gallery: [
+      { image: "images/hairpick/printed.jpg", caption: "The printed hair pick" },
+      { image: "images/cad/hair-pick.png", caption: "Final design in SOLIDWORKS" }
+    ],
+    tools: ["SOLIDWORKS", "3D printing"]
+  },
+  {
     name: "Quadcopter",
     status: "Planned",
     summary:
@@ -759,6 +803,7 @@ const CAD = [
     name: "Hair Pick",
     image: "images/cad/hair-pick.png",
     category: "Personal",
+    project: "hairpick",
     madeFor: "Personal design",
     purpose:
       "Final design of my hair pick, redesigned after the first version did not work well. It has a row of long, thin round teeth and a curved handle with a cutout for grip, and \"Camera Systems Lead, Gryphon Aerospace, 2026-27\" is raised on the face. This is the version I am 3D printing.",
