@@ -490,20 +490,29 @@ const CAD = [
   },
   {
     name: "Camera Cradle",
-    image: "images/cad/camera-cradle.png",
+    image: "images/cad/camera-cradle-v2.png",
     category: "Team",
     madeFor: "Gryphon Aerospace Club, two-axis camera gimbal (part GIM-CRADLE-02)",
     purpose:
-      "Carries both cameras on the gimbal. The wide-angle camera bolts to the raised pad, whose slots give 5 mm of travel either way to set the lens on the no-parallax point. The 10x zoom camera bolts to the floor, and the boss on the wall has a D-shaped bore for the pitch shaft.",
+      "Carries both cameras on the gimbal. The wide-angle camera bolts to the raised pad, whose slots give 5 mm of travel either way to set the lens on the no-parallax point. The 10x zoom camera bolts to the floor, and the boss on the wall has a D-shaped bore for the pitch shaft. The current version has cutouts in the wall and floor.",
     software: "SOLIDWORKS"
   },
   {
     name: "Gimbal L-Bracket",
-    image: "images/cad/gimbal-l-bracket.png",
+    image: "images/cad/gimbal-l-bracket-v2.png",
     category: "Team",
     madeFor: "Gryphon Aerospace Club, two-axis camera gimbal (part GIM-L-BRK-01)",
     purpose:
-      "The main structure of the gimbal. The crossbar hangs from the yaw hub and has a centre hole for the camera cables, the arm holds two 608 bearings for the pitch shaft, and the cage on the side holds the pitch servo.",
+      "The main structure of the gimbal. The crossbar hangs from the yaw hub and has a centre hole for the camera cables, the arm holds two 608 bearings for the pitch shaft, and the removable end plate that holds the pitch servo screws to the side of the bracket. The current version has an open arm with a diagonal brace.",
+    software: "SOLIDWORKS"
+  },
+  {
+    name: "Pitch Servo End Plate",
+    image: "images/cad/pitch-servo-end-plate.png",
+    category: "Team",
+    madeFor: "Gryphon Aerospace Club, two-axis camera gimbal (part GIM-PIT-PLATE-01)",
+    purpose:
+      "Holds the pitch servo on the end of the L-bracket. Four screws hold the plate in place, so the servo can come out without taking the rest of the gimbal apart.",
     software: "SOLIDWORKS"
   },
   {
@@ -747,6 +756,15 @@ const CAD = [
     software: "SOLIDWORKS"
   },
   {
+    name: "Hair Pick",
+    image: "images/cad/hair-pick.png",
+    category: "Personal",
+    madeFor: "Personal design",
+    purpose:
+      "Final design of my hair pick, redesigned after the first version did not work well. It has a row of long, thin round teeth and a curved handle with a cutout for grip, and \"Camera Systems Lead, Gryphon Aerospace, 2026-27\" is raised on the face. This is the version I am 3D printing.",
+    software: "SOLIDWORKS"
+  },
+  {
     name: "Wing",
     image: "images/cad/wing.png",
     category: "Training",
@@ -785,14 +803,14 @@ const DRAWINGS = [
   {
     name: "Gimbal Assembly",
     partNo: "GMB-000 Sheet 1",
-    image: "images/Drawings/GMB-000-Sheet1-Assembly",
+    image: "images/Drawings/GMB-000-Sheet1-Assembly-v2",
     purpose:
       "The assembly sheet: front, top and right views of the finished gimbal with an 18-item bill of materials. This version came out of design review feedback: detachable servo mounts, horn recesses so the horns sit flush, reachable screws and M3 hardware throughout."
   },
   {
     name: "Gimbal Assembly, Exploded",
     partNo: "GMB-000 Sheet 2",
-    image: "images/Drawings/GMB-000-Sheet2-Exploded",
+    image: "images/Drawings/GMB-000-Sheet2-Exploded-v2",
     purpose:
       "The exploded view along the yaw and pitch axes with the nine-step assembly sequence, from melting in the 20 heat-set inserts to fitting the camera cradle. Either servo can be taken out by removing one plate held by four screws."
   },
